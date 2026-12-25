@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>spider man 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1220; font-family: "Trebuchet MS", "Arial Black", Arial, sans-serif; color: #fff; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Retro 2002 beveled steel/comic buttons */
+  .retro-btn {
+    background: linear-gradient(180deg, #b81d24 0%, #7d0f15 52%, #52090d 100%);
+    border: 3px solid #d9d9d9;
+    border-bottom-color: #4a4a4a;
+    border-right-color: #4a4a4a;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 4px 0 #1a0608, 0 6px 14px rgba(0,0,0,0.65);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 900;
+    cursor: pointer;
+    border-radius: 4px;
+    text-shadow: 2px 2px 0 #000;
+    transition: transform 0.06s, filter 0.1s;
+  }
+  .retro-btn:hover { filter: brightness(1.12); }
+  .retro-btn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 1px 0 #1a0608; }
+  .retro-btn.blue {
+    background: linear-gradient(180deg, #1f4f9e 0%, #123166 52%, #0a1c3d 100%);
+  }
+  .retro-btn.yellow {
+    background: linear-gradient(180deg, #e6b800 0%, #a87e00 52%, #6e5200 100%);
+    color: #111; text-shadow: 1px 1px 0 rgba(255,255,255,0.45);
+  }
+  .retro-btn:disabled {
+    opacity: 0.42; filter: grayscale(0.6); cursor: not-allowed;
+  }
+
+  /* Main Menu */
+  #menu {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(10,16,32,0.18) 0%, rgba(5,8,16,0.72) 100%);
+    text-align: center; padding: 20px;
+  }
+  .title-2002 {
+    font-size: clamp(38px, 8vw, 76px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: lowercase;
+    color: #e62229;
+    text-shadow: 0 4px 0 #102a63, 0 8px 0 #000, 0 14px 28px rgba(0,0,0,0.85);
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .subtitle-2002 {
+    font-size: 13px; color: #dcdcdc; letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 28px; text-shadow: 1px 1px 0 #000;
+  }
+  #btnPlay { padding: 16px 52px; font-size: 24px; }
+
+  /* Video Cutscene */
+  #videoOverlay {
+    position: fixed; inset: 0; z-index: 40; background: #000;
+    display: none; align-items: center; justify-content: center;
+  }
+  #introVideo { width: 100%; height: 100%; object-fit: cover; }
+  #skipVideoBtn {
+    position: fixed; top: 18px; right: 18px; z-index: 45;
+    padding: 8px 16px; font-size: 13px;
+  }
+
+  /* Cutscene Letterbox */
+  .letterbox {
+    position: fixed; left: 0; right: 0; height: 9vh; background: #000; z-index: 25;
+    display: none; pointer-events: none;
+  }
+  #lbTop { top: 0; } #lbBottom { bottom: 0; }
+  #cutsceneCaption {
+    position: fixed; bottom: 11vh; left: 50%; transform: translateX(-50%);
+    z-index: 26; display: none; font-size: 15px; letter-spacing: 1px;
+    background: rgba(0,0,0,0.65); border: 2px solid #888; padding: 6px 16px;
+    text-transform: uppercase; color: #f5d142; text-shadow: 1px 1px 0 #000;
+  }
+
+  /* HUD */
+  #hud {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none;
+  }
+  .hud-panel {
+    position: fixed; background: rgba(12,16,24,0.82);
+    border: 2px solid #9e9e9e; border-bottom-color: #333; border-right-color: #333;
+    padding: 8px 12px; font-size: 13px; text-shadow: 1px 1px 0 #000;
+    box-shadow: 0 3px 0 #000;
+  }
+  #hudTopLeft { top: 12px; left: 12px; }
+  #hudTopRight { top: 12px; right: 12px; text-align: right; }
+  #missionText { color: #f5d142; font-weight: 900; font-size: 14px; }
+  #bossBarWrap {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    width: min(420px, 84vw); display: none; text-align: center;
+    background: rgba(10,14,18,0.88); border: 2px solid #49d13d; padding: 6px 10px;
+  }
+  #bossBarBg { width: 100%; height: 14px; background: #222; border: 1px solid #888; margin-top: 4px; }
+  #bossBarFill { width: 100%; height: 100%; background: linear-gradient(90deg, #32a828, #7cf542); transition: width 0.15s; }
+
+  #beaconHUD {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,15,15,0.84); border: 2px solid #f5d142;
+    padding: 5px 14px; font-size: 13px; font-weight: 900; color: #f5d142;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #beaconArrow { display: inline-block; font-size: 16px; transition: transform 0.08s linear; }
+
+  /* Bottom Controls - neatly separated, no overlap */
+  #controls {
+    position: fixed; bottom: 16px; left: 0; right: 0; z-index: 20;
+    display: none; justify-content: space-between; align-items: flex-end;
+    padding: 0 18px; pointer-events: none;
+  }
+  #dpad {
+    display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px);
+    gap: 6px; pointer-events: auto;
+  }
+  #dpad .retro-btn { font-size: 18px; padding: 0; }
+  #dpadUp { grid-column: 2; grid-row: 1; }
+  #dpadLeft { grid-column: 1; grid-row: 2; }
+  #dpadDown { grid-column: 2; grid-row: 2; }
+  #dpadRight { grid-column: 3; grid-row: 2; }
+
+  #actionBtns {
+    display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+    pointer-events: auto;
+  }
+  .action-row { display: flex; gap: 10px; }
+  .act-btn {
+    padding: 13px 18px; font-size: 13px; min-width: 112px; text-align: center;
+  }
+  #btnAttack { min-width: 234px; }
+
+  #toast {
+    position: fixed; top: 110px; left: 50%; transform: translateX(-50%);
+    z-index: 28; display: none; font-size: 16px; font-weight: 900;
+    color: #fff; background: rgba(160,20,25,0.92); border: 2px solid #fff;
+    padding: 8px 18px; text-transform: uppercase; text-shadow: 1px 1px 0 #000;
+  }
+
+  #winScreen {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(5,10,20,0.86); align-items: center; justify-content: center;
+    flex-direction: column; gap: 18px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <div class="title-2002">spider man 2026</div>
+  <div class="subtitle-2002">Нью-Йорк 2002 • 20 крыш + финал с Зелёным Гоблином</div>
+  <button id="btnPlay" class="retro-btn">Играть</button>
+</div>
+
+<div id="videoOverlay">
+  <video id="introVideo" src="video_1.mov" playsinline></video>
+  <button id="skipVideoBtn" class="retro-btn blue">Пропустить</button>
+</div>
+
+<div id="lbTop" class="letterbox"></div>
+<div id="lbBottom" class="letterbox"></div>
+<div id="cutsceneCaption"></div>
+
+<div id="hud">
+  <div id="hudTopLeft" class="hud-panel">
+    <div id="missionText">Крыша 1 / 20</div>
+    <div id="enemyCountText">Врагов: 10 / 10</div>
+  </div>
+  <div id="beaconHUD">
+    <span id="beaconArrow">▲</span>
+    <span id="beaconDist">0.00 км</span>
+  </div>
+  <div id="hudTopRight" class="hud-panel">
+    <div id="webTimerText">Паутина: —</div>
+    <div id="stateText">В воздухе</div>
+  </div>
+  <div id="bossBarWrap">
+    <div id="bossLabel" style="font-weight:900;color:#7cf542;font-size:13px;">ЗЕЛЁНЫЙ ГОБЛИН: 30 / 30 ❤️</div>
+    <div id="bossBarBg"><div id="bossBarFill"></div></div>
+  </div>
+</div>
+
+<div id="controls">
+  <div id="dpad">
+    <button id="dpadUp" class="retro-btn blue">▲</button>
+    <button id="dpadLeft" class="retro-btn blue">◄</button>
+    <button id="dpadDown" class="retro-btn blue">▼</button>
+    <button id="dpadRight" class="retro-btn blue">►</button>
+  </div>
+  <div id="actionBtns">
+    <div class="action-row">
+      <button id="btnWeb" class="retro-btn blue act-btn">Паутина</button>
+      <button id="btnJump" class="retro-btn yellow act-btn">Прыжок</button>
+    </div>
+    <button id="btnAttack" class="retro-btn act-btn">Ударить по врагу</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="winScreen">
+  <div class="title-2002">ПОБЕДА!</div>
+  <div style="font-size:18px;color:#f5d142;">Зелёный Гоблин повержен. Нью-Йорк спасён!</div>
+  <button onclick="location.reload()" class="retro-btn" style="padding:12px 32px;font-size:18px;">Играть снова</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ===================== SCENE SETUP =====================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9cb8d9);
+scene.fog = new THREE.FogExp2(0x9cb8d9, 0.0014);
+
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 2200);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const hemiLight = new THREE.HemisphereLight(0xdceeff, 0x3b4048, 0.95);
+scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.35);
+sunLight.position.set(160, 260, 120);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+scene.add(sunLight);
+
+// ===================== NY 2002 CITY =====================
+const buildingMats = [
+  new THREE.MeshStandardMaterial({ color: 0x7c483d, roughness: 0.85 }), // brick
+  new THREE.MeshStandardMaterial({ color: 0x6b5344, roughness: 0.88 }), // brownstone
+  new THREE.MeshStandardMaterial({ color: 0x4b6c88, roughness: 0.25, metalness: 0.55 }), // glass
+  new THREE.MeshStandardMaterial({ color: 0xb7b0a2, roughness: 0.78 }), // limestone
+];
+
+const groundGeo = new THREE.PlaneGeometry(3600, 3600);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x2c2f34, roughness: 0.95 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Hudson water strip
+const water = new THREE.Mesh(
+  new THREE.PlaneGeometry(600, 3600),
+  new THREE.MeshStandardMaterial({ color: 0x1e4766, roughness: 0.18, metalness: 0.6 })
+);
+water.rotation.x = -Math.PI / 2;
+water.position.set(-720, 0.2, 0);
+scene.add(water);
+
+const buildings = [];
+const buildingMeshes = [];
+
+function addBuilding(x, z, w, h, d, matIdx) {
+  const mat = buildingMats[matIdx % buildingMats.length];
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, h / 2, z);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  buildingMeshes.push(mesh);
+  buildings.push({ x, z, w, h, d, minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+  return buildings[buildings.length - 1];
+}
+
+// Deterministic grid city
+let seed = 2002;
+function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+for (let gx = -5; gx <= 5; gx++) {
+  for (let gz = -11; gz <= 4; gz++) {
+    const cx = gx * 78 + (rand() - 0.5) * 8;
+    const cz = gz * 78 + (rand() - 0.5) * 8;
+    const w = 34 + rand() * 18;
+    const d = 34 + rand() * 18;
+    const h = (rand() < 0.22) ? (18 + rand() * 20) : (48 + rand() * 95);
+    addBuilding(cx, cz, w, h, d, Math.floor(rand() * 4));
+  }
+}
+
+// ===================== 20 MISSION ROOFTOPS + 21st GOBLIN ROOFTOP =====================
+const missionRoofs = [];
+const missionOrder = buildings
+  .slice()
+  .sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))
+  .filter((_, i) => i % 3 === 0)
+  .slice(0, 21);
+
+while (missionOrder.length < 21) {
+  missionOrder.push(addBuilding(0, -missionOrder.length * 90, 42, 65, 42, 2));
+}
+
+// Yellow Beacon marker
+const beaconGroup = new THREE.Group();
+const beaconPillar = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.6, 1.6, 260, 12, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0xffd500, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+);
+beaconPillar.position.y = 130;
+const beaconDiamond = new THREE.Mesh(
+  new THREE.OctahedronGeometry(3.2),
+  new THREE.MeshBasicMaterial({ color: 0xffe033 })
+);
+beaconDiamond.position.y = 10;
+beaconGroup.add(beaconPillar, beaconDiamond);
+scene.add(beaconGroup);
+
+// ===================== SPIDER-MAN MODEL (matching attached glTF structure) =====================
+function buildSpiderMan() {
+  const root = new THREE.Group();
+  const red = new THREE.MeshStandardMaterial({ color: 0xaf161e, roughness: 0.65 });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x122d69, roughness: 0.72 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x16181f, roughness: 0.6 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xebf0f5, roughness: 0.3 });
+
+  const body = new THREE.Group();
+  root.add(body);
+
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), blue);
+  pelvis.scale.set(1, 0.8, 0.75);
+  pelvis.position.y = 1.1;
+  body.add(pelvis);
+
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 14), red);
+  torso.scale.set(1.05, 1.35, 0.7);
+  torso.position.y = 1.65;
+  body.add(torso);
+
+  // Spider emblem on chest
+  const emblem = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), dark);
+  emblem.scale.set(0.7, 1.2, 0.4);
+  emblem.position.set(0, 1.68, -0.29);
+  body.add(emblem);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 14), red);
+  head.scale.set(0.95, 1.12, 0.98);
+  head.position.y = 2.28;
+  body.add(head);
+
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), white);
+  eyeL.scale.set(0.85, 1.15, 0.35);
+  eyeL.position.set(-0.09, 2.31, -0.22);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.09;
+  body.add(eyeL, eyeR);
+
+  // Arms
+  function makeArm(side) {
+    const g = new THREE.Group();
+    g.position.set(side * 0.46, 1.98, 0);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.46, 10), red);
+    upper.position.y = -0.22;
+    const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.42, 10), blue);
+    fore.position.y = -0.62;
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), red);
+    glove.position.y = -0.86;
+    g.add(upper, fore, glove);
+    return g;
+  }
+  const armL = makeArm(-1);
+  const armR = makeArm(1);
+  body.add(armL, armR);
+
+  // Legs (can tuck up when near low buildings / ground!)
+  function makeLeg(side) {
+    const g = new THREE.Group();
+    g.position.set(side * 0.2, 1.05, 0);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.48, 10), blue);
+    thigh.position.y = -0.24;
+    const shinG = new THREE.Group();
+    shinG.position.y = -0.48;
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.5, 10), blue);
+    shin.position.y = -0.25;
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.28), red);
+    boot.position.set(0, -0.52, -0.05);
+    shinG.add(shin, boot);
+    g.add(thigh, shinG);
+    return { hip: g, knee: shinG };
+  }
+  const legL = makeLeg(-1);
+  const legR = makeLeg(1);
+  body.add(legL.hip, legR.hip);
+
+  return { root, body, armL, armR, legL, legR };
+}
+
+const spidey = buildSpiderMan();
+scene.add(spidey.root);
+
+// Web line
+const webMat = new THREE.LineBasicMaterial({ color: 0xf4f4f4, linewidth: 2 });
+const webGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const webLine = new THREE.Line(webGeo, webMat);
+webLine.visible = false;
+scene.add(webLine);
+
+// ===================== ENEMIES & GREEN GOBLIN =====================
+let enemies = [];
+let goblin = null;
+let goblinHP = 30;
+let goblinDodgeTimer = 0;
+
+function clearEnemies() {
+  enemies.forEach(e => scene.remove(e.mesh));
+  enemies = [];
+  if (goblin) { scene.remove(goblin.mesh); goblin = null; }
+}
+
+function createHeartLabel(hearts, maxHearts) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 48;
+  const ctx = canvas.getContext('2d');
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sprite.scale.set(4.5, 0.85, 1);
+  function update(hp) {
+    ctx.clearRect(0, 0, 256, 48);
+    ctx.font = 'bold 26px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#000';
+    const str = hp <= 10 ? '❤'.repeat(Math.max(0, hp)) : `${hp} / ${maxHearts} ❤`;
+    ctx.fillText(str, 129, 33);
+    ctx.fillStyle = hp <= 10 ? '#ff3344' : '#7cf542';
+    ctx.fillText(str, 128, 32);
+    tex.needsUpdate = true;
+  }
+  update(hearts);
+  return { sprite, update };
+}
+
+function spawnMissionEnemies(missionIdx) {
+  clearEnemies();
+  const roof = missionOrder[missionIdx];
+  beaconGroup.position.set(roof.x, roof.h, roof.z);
+
+  if (missionIdx < 20) {
+    for (let i = 0; i < 10; i++) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.42, 1.0, 6, 10),
+        new THREE.MeshStandardMaterial({ color: 0x33373d, roughness: 0.8 })
+      );
+      body.position.y = 0.95;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xc99c7c, roughness: 0.7 })
+      );
+      head.position.y = 1.9;
+      const label = createHeartLabel(3, 3);
+      label.sprite.position.y = 2.75;
+      g.add(body, head, label.sprite);
+
+      const angle = (i / 10) * Math.PI * 2;
+      const rx = roof.x + Math.cos(angle) * Math.min(10, roof.w * 0.34);
+      const rz = roof.z + Math.sin(angle) * Math.min(10, roof.d * 0.34);
+      g.position.set(rx, roof.h, rz);
+      scene.add(g);
+      enemies.push({ mesh: g, hp: 3, label, roof, phase: i });
+    }
+  } else {
+    // 21st rooftop: Green Goblin
+    goblinHP = 30;
+    const g = new THREE.Group();
+    const glider = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.25, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x62348f, metalness: 0.7, roughness: 0.25 })
+    );
+    glider.position.y = 0.2;
+    const suit = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.52, 1.1, 8, 12),
+      new THREE.MeshStandardMaterial({ color: 0x2f9e29, metalness: 0.55, roughness: 0.3 })
+    );
+    suit.position.y = 1.3;
+    const hood = new THREE.Mesh(
+      new THREE.ConeGeometry(0.36, 0.9, 8),
+      new THREE.MeshStandardMaterial({ color: 0x6e2b99, roughness: 0.5 })
+    );
+    hood.position.set(0, 2.35, 0.15);
+    hood.rotation.x = 0.35;
+    const label = createHeartLabel(30, 30);
+    label.sprite.position.y = 3.4;
+    g.add(glider, suit, hood, label.sprite);
+    g.position.set(roof.x, roof.h + 2.5, roof.z);
+    scene.add(g);
+    goblin = { mesh: g, roof, label, baseX: roof.x, baseZ: roof.z, targetX: roof.x, targetZ: roof.z };
+  }
+}
+
+// ===================== GAME STATE & PHYSICS =====================
+let mode = 'menu'; // menu, video, cutscene_fly, cutscene_goblin, play, win
+let cutsceneTime = 0;
+let currentMission = 0;
+
+const pos = new THREE.Vector3(0, 88, 60);
+const vel = new THREE.Vector3(0, 0, -14);
+let yaw = 0;
+let onGround = false;
+let hasJumped = false;
+let webAttached = false;
+let webAnchor = new THREE.Vector3();
+let webRestLen = 28;
+let webTimer = 0; // 3-5 seconds
+let attackAnim = 0;
+let tuckAmount = 0;
+let lowGraceTimer = 0;
+
+const keys = { up: false, down: false, left: false, right: false };
+
+function showToast(msg, ms = 1800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = 'none'; }, ms);
+}
+
+function getFloorYAt(x, z, currentY) {
+  let maxY = 0;
+  for (const b of buildings) {
+    if (x >= b.minX - 0.8 && x <= b.maxX + 0.8 && z >= b.minZ - 0.8 && z <= b.maxZ + 0.8) {
+      if (b.h <= currentY + 2.5 && b.h > maxY) maxY = b.h;
+    }
+  }
+  return maxY;
+}
+
+function attachWeb(fixedDuration) {
+  const dir = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
+  let best = null;
+  let bestScore = Infinity;
+  for (const b of buildings) {
+    const toB = new THREE.Vector3(b.x - pos.x, 0, b.z - pos.z);
+    const dist = toB.length();
+    if (dist < 10 || dist > 150) continue;
+    const dot = toB.clone().normalize().dot(dir);
+    if (dot < 0.15) continue;
+    const score = dist * (1.3 - dot);
+    if (score < bestScore) { bestScore = score; best = b; }
+  }
+  if (best) {
+    webAnchor.set(best.x, Math.max(best.h, pos.y + 18), best.z);
+  } else {
+    webAnchor.set(pos.x + dir.x * 38, pos.y + 34, pos.z + dir.z * 38);
+  }
+  webRestLen = Math.max(14, Math.min(46, pos.distanceTo(webAnchor) * 0.92));
+  webAttached = true;
+  webTimer = fixedDuration ?? (3 + Math.random() * 2); // 3-5 seconds
+  onGround = false;
+  webLine.visible = true;
+}
+
+function releaseWeb() {
+  webAttached = false;
+  webTimer = 0;
+  webLine.visible = false;
+}
+
+function doJump() {
+  if (mode !== 'play') return;
+  if (!onGround || hasJumped) return;
+  vel.y = 22;
+  onGround = false;
+  hasJumped = true;
+  lowGraceTimer = 0;
+}
+
+function doAttack() {
+  if (mode !== 'play') return;
+  attackAnim = 0.35;
+
+  if (currentMission < 20) {
+    let nearest = null;
+    let bestD = 7.5;
+    for (const e of enemies) {
+      const d = pos.distanceTo(e.mesh.position);
+      if (d < bestD) { bestD = d; nearest = e; }
+    }
+    if (!nearest) return;
+    nearest.hp -= 1;
+    nearest.label.update(nearest.hp);
+    nearest.mesh.position.add(new THREE.Vector3(-Math.sin(yaw) * 1.4, 0, -Math.cos(yaw) * 1.4));
+    if (nearest.hp <= 0) {
+      scene.remove(nearest.mesh);
+      enemies = enemies.filter(x => x !== nearest);
+      if (enemies.length === 0) {
+        currentMission++;
+        if (currentMission === 20) {
+          startGoblinCutscene();
+        } else {
+          showToast(`Крыша ${currentMission}/20 зачищена! Лети к маячку!`);
+          spawnMissionEnemies(currentMission);
+        }
+      }
+    }
+  } else if (goblin) {
+    const d = pos.distanceTo(goblin.mesh.position);
+    if (d > 10.5) return;
+    // Fair dodge chance (35%), easy enough to land hits!
+    if (Math.random() < 0.35) {
+      goblin.targetX = goblin.baseX + (Math.random() - 0.5) * 20;
+      goblin.targetZ = goblin.baseZ + (Math.random() - 0.5) * 20;
+      showToast('Гоблин увернулся!', 900);
+      return;
+    }
+    goblinHP -= 1;
+    goblin.label.update(goblinHP);
+    document.getElementById('bossBarFill').style.width = `${(goblinHP / 30) * 100}%`;
+    document.getElementById('bossLabel').textContent = `ЗЕЛЁНЫЙ ГОБЛИН: ${goblinHP} / 30 ❤️`;
+    if (goblinHP <= 0) {
+      mode = 'win';
+      document.getElementById('controls').style.display = 'none';
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('winScreen').style.display = 'flex';
+    }
+  }
+}
+
+// ===================== CUTSCENES FLOW =====================
+function setLetterbox(on, caption = '') {
+  document.getElementById('lbTop').style.display = on ? 'block' : 'none';
+  document.getElementById('lbBottom').style.display = on ? 'block' : 'none';
+  const cap = document.getElementById('cutsceneCaption');
+  cap.style.display = (on && caption) ? 'block' : 'none';
+  cap.textContent = caption;
+}
+
+function startFlyCutscene() {
+  mode = 'cutscene_fly';
+  cutsceneTime = 0;
+  setLetterbox(true, 'Нью-Йорк, 2002...');
+  spawnMissionEnemies(0);
+}
+
+function startGoblinCutscene() {
+  mode = 'cutscene_goblin';
+  cutsceneTime = 0;
+  setLetterbox(true, 'ФИНАЛ: ЗЕЛЁНЫЙ ГОБЛИН!');
+  document.getElementById('controls').style.display = 'none';
+  spawnMissionEnemies(20);
+  const roof = missionOrder[20];
+  pos.set(roof.x, roof.h, roof.z + 16);
+  vel.set(0, 0, 0);
+  releaseWeb();
+}
+
+function enterGameplayFromFly() {
+  mode = 'play';
+  setLetterbox(false);
+  document.getElementById('hud').style.display = 'block';
+  document.getElementById('controls').style.display = 'flex';
+  // Hang on web for 2 seconds so player can react!
+  attachWeb(2.0);
+  showToast('Ты на паутине — 2 сек чтобы среагировать!', 2000);
+}
+
+// ===================== INPUT BINDING =====================
+document.getElementById('btnPlay').onclick = () => {
+  document.getElementById('menu').style.display = 'none';
+  const vWrap = document.getElementById('videoOverlay');
+  const vid = document.getElementById('introVideo');
+  vWrap.style.display = 'flex';
+  mode = 'video';
+
+  const finishVideo = () => {
+    vid.pause();
+    vWrap.style.display = 'none';
+    startFlyCutscene();
+  };
+  document.getElementById('skipVideoBtn').onclick = finishVideo;
+  vid.onended = finishVideo;
+  vid.onerror = finishVideo;
+  vid.play().catch(() => {
+    // If local video_1.mov not found / blocked, go straight to flying cutscene
+    finishVideo();
+  });
+};
+
+function bindHold(id, key) {
+  const el = document.getElementById(id);
+  const on = (e) => { e.preventDefault(); keys[key] = true; };
+  const off = (e) => { e.preventDefault(); keys[key] = false; };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointerleave', off);
+  el.addEventListener('pointercancel', off);
+}
+bindHold('dpadUp', 'up');
+bindHold('dpadDown', 'down');
+bindHold('dpadLeft', 'left');
+bindHold('dpadRight', 'right');
+
+document.getElementById('btnWeb').onclick = () => {
+  if (mode !== 'play') return;
+  if (webAttached) releaseWeb();
+  else attachWeb();
+};
+document.getElementById('btnJump').onclick = doJump;
+document.getElementById('btnAttack').onclick = doAttack;
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.up = true;
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.down = true;
+  if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
+  if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = true;
+  if (e.code === 'Space') doJump();
+  if (e.code === 'KeyE' || e.code === 'ShiftLeft') {
+    if (mode === 'play') webAttached ? releaseWeb() : attachWeb();
+  }
+  if (e.code === 'KeyF' || e.code === 'Enter') doAttack();
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.up = false;
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.down = false;
+  if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = false;
+  if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = false;
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ===================== MAIN LOOP =====================
+let lastTime = performance.now();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  beaconDiamond.rotation.y += dt * 2.2;
+  beaconDiamond.position.y = 10 + Math.sin(now * 0.004) * 1.5;
+
+  if (mode === 'menu') {
+    const t = now * 0.00018;
+    camera.position.set(Math.sin(t) * 190, 95, Math.cos(t) * 190);
+    camera.lookAt(0, 40, -60);
+    spidey.root.position.set(0, 68, -20);
+    spidey.root.rotation.y = Math.PI;
+  } else if (mode === 'cutscene_fly') {
+    cutsceneTime += dt;
+    const p = Math.min(1, cutsceneTime / 6.0);
+    const roof0 = missionOrder[0];
+    pos.set(
+      Math.sin(p * Math.PI * 1.4) * 55,
+      96 - p * 26 + Math.sin(p * Math.PI * 3) * 12,
+      180 - p * 210
+    );
+    yaw = Math.sin(p * Math.PI * 1.4) * 0.35;
+    spidey.root.position.copy(pos);
+    spidey.root.rotation.y = yaw;
+    spidey.body.rotation.x = 0.55;
+    spidey.legL.hip.rotation.x = -0.9;
+    spidey.legR.hip.rotation.x = -0.6;
+    spidey.legL.knee.rotation.x = 1.1;
+    spidey.legR.knee.rotation.x = 0.8;
+
+    camera.position.set(pos.x + 14, pos.y + 8, pos.z + 22);
+    camera.lookAt(pos.x, pos.y + 1, pos.z - 12);
+
+    if (p >= 1) {
+      pos.set(roof0.x, roof0.h + 26, roof0.z + 26);
+      vel.set(0, 0, -10);
+      enterGameplayFromFly();
+    }
+  } else if (mode === 'cutscene_goblin') {
+    cutsceneTime += dt;
+    const roof = missionOrder[20];
+    if (goblin) {
+      goblin.mesh.position.set(roof.x, roof.h + 4 + Math.sin(cutsceneTime * 3) * 1.2, roof.z);
+      goblin.mesh.lookAt(pos);
+    }
+    camera.position.set(roof.x + Math.sin(cutsceneTime * 0.9) * 18, roof.h + 8, roof.z + 18);
+    camera.lookAt(roof.x, roof.h + 4, roof.z);
+    if (cutsceneTime > 4.2) {
+      mode = 'play';
+      setLetterbox(false);
+      document.getElementById('hud').style.display = 'block';
+      document.getElementById('controls').style.display = 'flex';
+      document.getElementById('bossBarWrap').style.display = 'block';
+    }
+  } else if (mode === 'play') {
+    // Turning
+    if (keys.left) yaw += dt * 2.1;
+    if (keys.right) yaw -= dt * 2.1;
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+
+    if (webAttached) {
+      webTimer -= dt;
+      if (webTimer <= 0) releaseWeb();
+    }
+
+    if (webAttached) {
+      // Free pendulum swing physics
+      vel.y -= 28 * dt;
+      if (keys.up) vel.addScaledVector(fwd, 28 * dt);
+      if (keys.down) vel.addScaledVector(fwd, -16 * dt);
+      pos.addScaledVector(vel, dt);
+
+      const toAnchor = pos.clone().sub(webAnchor);
+      const dist = toAnchor.length();
+      if (dist > webRestLen) {
+        const n = toAnchor.normalize();
+        pos.copy(webAnchor).addScaledVector(n, webRestLen);
+        const radialVel = vel.dot(n);
+        if (radialVel > 0) vel.addScaledVector(n, -radialVel);
+      }
+      // Update web line
+      const arr = webGeo.attributes.position.array;
+      arr[0] = pos.x; arr[1] = pos.y + 1.9; arr[2] = pos.z;
+      arr[3] = webAnchor.x; arr[4] = webAnchor.y; arr[5] = webAnchor.z;
+      webGeo.attributes.position.needsUpdate = true;
+      webLine.visible = true;
+      vel.multiplyScalar(0.996);
+    } else {
+      // Free fall or running on rooftop
+      if (onGround) {
+        const move = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+        vel.x = fwd.x * move * 18;
+        vel.z = fwd.z * move * 18;
+      } else {
+        vel.y -= 26 * dt;
+        if (keys.up) vel.addScaledVector(fwd, 12 * dt);
+        if (keys.down) vel.addScaledVector(fwd, -8 * dt);
+      }
+      pos.addScaledVector(vel, dt);
+    }
+
+    // Floor / rooftop collision with LOW-BUILDING LEG-TUCK (2 sec grace!)
+    const floorY = getFloorYAt(pos.x, pos.z, pos.y);
+    const heightAboveFloor = pos.y - floorY;
+
+    if (!webAttached && !onGround && heightAboveFloor < 6.5 && heightAboveFloor > 0 && vel.y < 0) {
+      tuckAmount = Math.min(1, tuckAmount + dt * 5);
+      // Give at least 2 seconds before touching down to shoot a web!
+      if (lowGraceTimer < 2.0) {
+        lowGraceTimer += dt;
+        if (pos.y < floorY + 2.2) {
+          pos.y = floorY + 2.2;
+          vel.y = Math.max(vel.y, -1.2);
+        }
+      }
+    } else {
+      tuckAmount = Math.max(0, tuckAmount - dt * 4);
+      if (heightAboveFloor > 7) lowGraceTimer = 0;
+    }
+
+    if (pos.y <= floorY && (lowGraceTimer >= 2.0 || heightAboveFloor <= 0.1)) {
+      pos.y = floorY;
+      vel.y = 0;
+      onGround = true;
+      hasJumped = false;
+      lowGraceTimer = 0;
+    } else if (pos.y > floorY + 0.15) {
+      onGround = false;
+    }
+
+    // Animate Spider-Man
+    spidey.root.position.copy(pos);
+    spidey.root.rotation.y = yaw;
+    spidey.body.rotation.x = onGround ? (keys.up ? 0.18 : 0) : (webAttached ? 0.48 : 0.25);
+
+    const legBend = tuckAmount * 1.15;
+    spidey.legL.hip.rotation.x = -legBend;
+    spidey.legR.hip.rotation.x = -legBend * 0.85;
+    spidey.legL.knee.rotation.x = legBend * 1.25;
+    spidey.legR.knee.rotation.x = legBend * 1.1;
+
+    if (attackAnim > 0) {
+      attackAnim -= dt;
+      spidey.armR.rotation.x = -Math.PI * 0.65;
+    } else {
+      spidey.armR.rotation.x = webAttached ? -2.2 : 0;
+    }
+    spidey.armL.rotation.x = webAttached ? -0.5 : 0;
+
+    // Goblin AI
+    if (goblin) {
+      goblinDodgeTimer += dt;
+      if (goblinDodgeTimer > 2.8) {
+        goblinDodgeTimer = 0;
+        goblin.targetX = goblin.baseX + (Math.random() - 0.5) * 22;
+        goblin.targetZ = goblin.baseZ + (Math.random() - 0.5) * 22;
+      }
+      goblin.mesh.position.x += (goblin.targetX - goblin.mesh.position.x) * dt * 2.2;
+      goblin.mesh.position.z += (goblin.targetZ - goblin.mesh.position.z) * dt * 2.2;
+      goblin.mesh.position.y = goblin.roof.h + 2.4 + Math.sin(now * 0.004) * 1.0;
+      goblin.mesh.lookAt(pos);
+    }
+
+    // Smooth camera follow
+    const camTarget = new THREE.Vector3(pos.x, pos.y + 4.5, pos.z).addScaledVector(fwd, -14);
+    camera.position.lerp(camTarget, Math.min(1, dt * 6));
+    camera.lookAt(pos.x, pos.y + 2.2, pos.z);
+
+    // Update HUD & Yellow Beacon direction
+    const roof = missionOrder[Math.min(currentMission, 20)];
+    const dx = roof.x - pos.x, dz = roof.z - pos.z;
+    const distMeters = Math.hypot(dx, dz);
+    document.getElementById('beaconDist').textContent = `${(distMeters / 1000).toFixed(2)} км`;
+    const targetYaw = Math.atan2(-dx, -dz);
+    const relAngle = (yaw - targetYaw) * (180 / Math.PI);
+    document.getElementById('beaconArrow').style.transform = `rotate(${relAngle}deg)`;
+
+    document.getElementById('missionText').textContent = currentMission < 20
+      ? `Крыша ${currentMission + 1} / 20`
+      : `ФИНАЛ: Крыша 21`;
+    document.getElementById('enemyCountText').textContent = currentMission < 20
+      ? `Врагов: ${enemies.length} / 10`
+      : `Босс: Зелёный Гоблин`;
+    document.getElementById('webTimerText').textContent = webAttached
+      ? `Паутина: ${webTimer.toFixed(1)} с`
+      : `Паутина: готова`;
+    document.getElementById('stateText').textContent = onGround
+      ? 'На земле'
+      : (tuckAmount > 0.3 ? 'Подгиб ног (успей зацепить!)' : 'В полёте');
+
+    document.getElementById('btnJump').disabled = !onGround || hasJumped;
+
+    // Enable Attack button only when enemy/goblin is nearby
+    let canHit = false;
+    if (currentMission < 20) {
+      canHit = enemies.some(e => pos.distanceTo(e.mesh.position) < 7.5);
+    } else if (goblin) {
+      canHit = pos.distanceTo(goblin.mesh.position) < 10.5;
+    }
+    document.getElementById('btnAttack').disabled = !canHit;
+  }
+
+  renderer.render(scene, camera);
+}
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
